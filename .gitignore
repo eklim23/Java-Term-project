@@ -1,0 +1,23 @@
+# 컴파일 결과물
+bin/
+out/
+target/
+build/
+*.class
+
+# 패키징
+*.jar
+*.war
+
+# 로그
+*.log
+hs_err_pid*
+
+# IDE / OS
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+.todo.md
