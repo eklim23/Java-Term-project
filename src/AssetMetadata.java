@@ -1,5 +1,11 @@
 public class AssetMetadata {
-    private String final String ADMIN = "ADMIN";
-    private String final String EDITOR = "EDITOR";
-    private String final String GUEST = "GUEST";
+    private String allTags = "";
+
+    public void addTag(String tag) {
+        allTags = allTags + tag + " ";
+    }
+
+    public boolean matchesTag(String keyword) {
+        return allTags.contains(keyword);
+    }
 }
