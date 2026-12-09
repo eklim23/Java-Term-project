@@ -1,19 +1,15 @@
 public class ImageAsset extends DigitalAsset {
-    private String resolution;
-    private String format;
+    private int width;
+    private int height;
 
-    public ImageAsset(String assetId, String name, String status, String resolution, String format) {
-        super(assetId, name, status);
-        this.resolution = resolution;
-        this.format = format;
+    public ImageAsset(String assetId, String title, String filePath, int width, int height) {
+        super(assetId, title, filePath);
+        this.width = width;
+        this.height = height;
     }
 
-    public String getResolution() {
-        return resolution;
+    @Override
+    public String getSummary() {
+        return "[이미지] " + title + " (" + width + "x" + height + ", 상태: " + status + ")";
     }
-
-    public String getFormat() {
-        return format;
-    }
-    
 }
