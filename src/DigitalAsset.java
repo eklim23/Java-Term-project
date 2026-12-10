@@ -1,4 +1,4 @@
-public abstract class DigitalAsset {
+public class DigitalAsset {
     protected String assetId;
     protected String title;
     protected String filePath;
@@ -63,5 +63,7 @@ public abstract class DigitalAsset {
         this.status = AssetStatus.ARCHIVED;
     }
 
-    public abstract String getSummary();
+    public String getSummary() {
+        return "[자산] " + title + " (상태: " + status + ")";
+    }
 }
