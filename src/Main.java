@@ -28,10 +28,10 @@ public class Main {
         assetManager.updateDraft("asset1", "Viewer Update Attempt", "/new/path/to/file1", viewerUser);
 
         // Admin adds a tag to an existing asset
-        assetManager.addTag("asset1", "Important", adminUser);
+        assetManager.addTag("asset1", "중요", adminUser);
 
         // Editor adds a tag to an existing asset
-        assetManager.addTag("asset2", "Review Needed", editorUser);
+        assetManager.addTag("asset2", "확인이 필요힙니다.", editorUser);
 
         // Viewer tries to add a tag to an existing asset (should fail)
         assetManager.addTag("asset1", "Viewer Tag Attempt", viewerUser);
