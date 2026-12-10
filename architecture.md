@@ -22,18 +22,46 @@
 
 ## 3. 클래스 다이어그램
 
-```mermaid
 classDiagram
-    direction TB
+    class AssetStatus {
+        +String DRAFT$
+        +String IN_REVIEW$
+        +String PUBLISHED$
+        +String ARCHIVED$
+    }
+
+    class Role {
+        +String ADMIN$
+        +String EDITOR$
+        +String VIEWER$
+    }
+
+    class AssetMetadata {
+        -String allTags
+        +addTag(String tag) void
+        +matchesTag(String keyword) boolean
+    }
+
+    class User {
+        -String userId
+        -String name
+        -String role
+        +User(String userId, String name, String role)
+        +getName() String
+        +canEdit() boolean
+        +canReview() boolean
+        +canView(String status) boolean
+    }
+
     class DigitalAsset {
-        <<abstract>>
-        -String assetId
-        -String title
-        -String filePath
-        -AssetStatus status
-        -AssetMetadata metadata
+        #String assetId
+        #String title
+        #String filePath
+        #String status
+        #AssetMetadata metadata
+        +DigitalAsset(String assetId, String title, String filePath)
         +getAssetId() String
-        +getStatus() AssetStatus
+        +getStatus() String
         +matches(String keyword) boolean
         +editDraft(String title, String filePath) void
         +addTag(String tag) void
@@ -41,100 +69,50 @@ classDiagram
         +approve() void
         +reject() void
         +archive() void
-        +getSummary()* String
+        +getSummary() String
     }
+
     class ImageAsset {
         -int width
         -int height
+        +ImageAsset(String assetId, String title, String filePath, int width, int height)
         +getSummary() String
     }
+
     class DocumentAsset {
         -String format
         -int pageCount
+        +DocumentAsset(String assetId, String title, String filePath, String format, int pageCount)
         +getSummary() String
     }
-    class AssetMetadata {
-        -Set~String~ tags
-        +addTag(String tag) void
-        +matchesTag(String keyword) boolean
-    }
-    class User {
-        -String userId
-        -String name
-        -Role role
-        +canEdit() boolean
-        +canReview() boolean
-        +canView(AssetStatus status) boolean
-    }
+
     class DigitalAssetManager {
-        -Map~String, DigitalAsset~ assets
+        -DigitalAsset[] assets
+        -int count
+        +DigitalAssetManager()
+        -findById(String assetId) DigitalAsset
         +register(DigitalAsset asset, User actor) void
         +updateDraft(String assetId, String title, String filePath, User actor) void
         +addTag(String assetId, String tag, User actor) void
-        +search(String keyword, User actor) List~DigitalAsset~
+        +search(String keyword, User actor) DigitalAsset[]
         +requestReview(String assetId, User actor) void
         +approveAsset(String assetId, User actor) void
         +rejectAsset(String assetId, User actor) void
         +archiveAsset(String assetId, User actor) void
     }
-    class AssetStatus {
-        <<enumeration>>
-        DRAFT
-        IN_REVIEW
-        PUBLISHED
-        ARCHIVED
-    }
-    class Role {
-        <<enumeration>>
-        ADMIN
-        EDITOR
-        VIEWER
+
+    class Main {
+        +main(String[] args)$ void
     }
 
     DigitalAsset <|-- ImageAsset
     DigitalAsset <|-- DocumentAsset
-    DigitalAsset "1" *-- "1" AssetMetadata
-    DigitalAsset --> AssetStatus
-    User --> Role
-    DigitalAssetManager "1" o-- "0..*" DigitalAsset
-    DigitalAssetManager ..> User : 권한 확인
-```
-
-## 4. 순차 다이어그램 | 검토 요청 후 승인·반려
-
-전제: 편집자가 등록한 초안이 이미 있고, 편집자와 관리자는 각자 해당 권한을 보유한다. 다이어그램의 상태 표기는 화면에 보일 처리 결과이며, 변경 메서드가 상태값을 직접 반환한다는 뜻은 아니다. 권한 또는 시작 상태가 잘못된 경우는 테스트 명세에서 따로 정의한다.
-
-```mermaid
-sequenceDiagram
-    actor E as 편집자
-    actor A as 관리자
-    participant M as DigitalAssetManager
-    participant U as User
-    participant D as DigitalAsset
-
-    E->>M: requestReview(assetId, editor)
-    M->>U: canEdit() / 편집자
-    U-->>M: 허용
-    M->>D: requestReview()
-    Note over D: DRAFT에서 IN_REVIEW로 변경
-    D-->>M: 검토 요청 완료
-    M-->>E: IN_REVIEW
-
-    alt 승인
-        A->>M: approveAsset(assetId, admin)
-        M->>U: canReview() / 관리자
-        U-->>M: 허용
-        M->>D: approve()
-        Note over D: IN_REVIEW에서 PUBLISHED로 변경
-        D-->>M: 승인 완료
-        M-->>A: PUBLISHED
-    else 반려
-        A->>M: rejectAsset(assetId, admin)
-        M->>U: canReview() / 관리자
-        U-->>M: 허용
-        M->>D: reject()
-        Note over D: IN_REVIEW에서 DRAFT로 변경
-        D-->>M: 반려 완료
-        M-->>A: DRAFT
-    end
-```
+    DigitalAsset *-- AssetMetadata
+    DigitalAssetManager o-- DigitalAsset
+    DigitalAssetManager ..> User
+    User ..> Role
+    User ..> AssetStatus
+    DigitalAsset ..> AssetStatus
+    Main ..> DigitalAssetManager
+    Main ..> User
+    Main ..> DigitalAsset
