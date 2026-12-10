@@ -1,8 +1,8 @@
 public class Main {
     public static void main(String[] args) {
-        User adminUser = new User("admin", Role.ADMIN);
-        User editorUser = new User("editor", Role.EDITOR);
-        User viewerUser = new User("viewer", Role.VIEWER);
+        User adminUser = new User("u1", "admin", Role.ADMIN);
+        User editorUser = new User("u2", "editor", Role.EDITOR);
+        User viewerUser = new User("u3", "viewer", Role.VIEWER);
 
         DigitalAssetManager assetManager = new DigitalAssetManager();
 
